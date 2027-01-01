@@ -128,7 +128,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .arena{--pr:2;--ph:70px;--ds:28px;--bs:max(220px,min(calc(100vw - 2px),calc(100vh - var(--hh) - 30px - var(--pr)*(var(--ph) + 8px) - 10px),680px));
   display:grid;grid-template-columns:1fr 1fr;gap:8px 44px;width:var(--bs);align-items:stretch}
 @supports (height:100dvh){.arena{--bs:max(220px,min(calc(100vw - 2px),calc(100dvh - var(--hh) - 30px - var(--pr)*(var(--ph) + 8px) - 10px),680px))}}
-.arena[data-n="2"]{--pr:1;--ph:92px;--ds:40px;grid-template-areas:"board board" "bl br"}
+.arena[data-n="2"]{--pr:2;--ph:84px;--ds:36px;grid-template-areas:". tr" "board board" "bl ."}
 .arena[data-n="3"]{grid-template-areas:"tl tr" "board board" ". br"}
 .arena[data-n="4"]{grid-template-areas:"tl tr" "board board" "bl br"}
 .frame{grid-area:board;width:var(--bs);background:linear-gradient(160deg,#7b3f12,#4b220a 60%,#3a1a07);padding:1.9%;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.6),inset 0 0 0 2px #a8630f,inset 0 0 0 5px #3a1a07}
@@ -208,14 +208,13 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   .msgbar{height:22px;line-height:22px;font-size:12px}
   .arena{--pr:0;--ds:32px;--bs:max(190px,min(calc(100vh - var(--hh) - 16px - 10px),calc(100vw - 250px)));width:100%;max-width:calc(var(--bs) + 460px);grid-template-columns:minmax(0,1fr) var(--bs) minmax(0,1fr);column-gap:10px}
   @supports (height:100dvh){.arena{--bs:max(190px,min(calc(100dvh - var(--hh) - 16px - 10px),calc(100vw - 250px)))}}
-  .arena[data-n="2"]{--ds:42px;grid-template-areas:"bl board br";align-items:center}
+  .arena[data-n="2"]{--ds:42px;grid-template-areas:". board tr" "bl board ."}
   .arena[data-n="3"]{grid-template-areas:"tl board tr" ". board br"}
   .arena[data-n="4"]{grid-template-areas:"tl board tr" "bl board br"}
-  .arena[data-n="3"],.arena[data-n="4"]{grid-template-rows:1fr 1fr}
+  .arena[data-n="2"],.arena[data-n="3"],.arena[data-n="4"]{grid-template-rows:1fr 1fr}
   .frame{justify-self:center}
   .pp{height:auto;min-height:calc(var(--ds)*1.55 + 26px)}
   .pp[data-pos=tl],.pp[data-pos=tr]{align-self:start}.pp[data-pos=bl],.pp[data-pos=br]{align-self:end}
-  .arena[data-n="2"] .pp{align-self:center}
 }
 @media (orientation:landscape) and (max-height:430px){.arena[data-n="2"]{--ds:38px}.arena{--ds:28px}.pstat{font-size:10.5px}.pname{font-size:12px}}
 </style>
@@ -359,6 +358,7 @@ html[data-theme=emerald]{--b1:#0f5a3c;--b2:#073323;--b3:#02150e;--h1:#2bb673;--h
   <div style="padding:8px 0"><div style="font-size:14px;margin-bottom:2px">শব্দের মাত্রা: <b id="volTxt"></b></div><input type="range" id="vol" min="0" max="100" step="5" aria-label="শব্দের মাত্রা"></div>
   <button class="sw" role="switch" data-act="tog" data-k="music"><span>ব্যাকগ্রাউন্ড মিউজিক</span><span class="tg"></span></button>
   <button class="sw" role="switch" data-act="tog" data-k="vib"><span>কম্পন (ভাইব্রেশন)</span><span class="tg"></span></button>
+  <div style="padding:10px 0 2px"><div style="font-size:14px">আমার গুটির রং <small style="color:#b4c6f5">(পরের গেম থেকে)</small></div><div class="thgrid" id="colGrid"></div></div>
   <div style="padding:10px 0 2px"><div style="font-size:14px">বোর্ড থিম ও ব্যাকগ্রাউন্ড</div><div class="thgrid" id="thGrid"></div></div>
   <button class="go alt" data-close>ঠিক আছে</button>
 </div></div>
@@ -429,7 +429,7 @@ const HOME={
   blue:[13,12,11,10,9].map(r=>[r,7])};
 const DEF_RULES={blockade:false,safeStart:true,bonusCapture:true,bonusHome:true,threeSixes:true,endOnFirst:false};
 
-function actFor(n){return n===2?['red','yellow']:n===3?['red','green','yellow']:['blue','red','green','yellow']}
+function actFor(n){return n===2?['blue','green']:n===3?['red','green','yellow']:['blue','red','green','yellow']}
 function newState(act,rules){
   const T={};act.forEach(c=>T[c]=[-1,-1,-1,-1]);
   return{act:act.slice(),T,turn:0,sixes:0,ranking:[],rules:Object.assign({},DEF_RULES,rules||{})};
@@ -564,6 +564,29 @@ const bnC=n=>bn(Number(n).toLocaleString('en-US'));
 const CN={red:'লাল',green:'সবুজ',yellow:'হলুদ',blue:'নীল'};
 const HEX={red:'#e8244f',green:'#16a34a',yellow:'#f5b301',blue:'#2f6df0'};
 const DARK={red:'#7a0e2c',green:'#0b4a22',yellow:'#8a5a06',blue:'#14297a'};
+
+const HUES={
+ red:{hex:'#e8244f',dark:'#7a0e2c',cn:'লাল',quad:'radial-gradient(120% 120% at 25% 20%,#ff4b73,#e8244f 45%,#8f0f33)',cell:'linear-gradient(#ff4a72,#d81c47)',bd:'#d11a44',tint:'#fddde5',hub:'#e8244f'},
+ green:{hex:'#16a34a',dark:'#0b4a22',cn:'সবুজ',quad:'radial-gradient(120% 120% at 25% 20%,#3fd777,#16a34a 45%,#0a4b25)',cell:'linear-gradient(#27c35e,#0f8f3c)',bd:'#15913f',tint:'#d9f5e3',hub:'#1aa84f'},
+ yellow:{hex:'#f5b301',dark:'#8a5a06',cn:'হলুদ',quad:'radial-gradient(120% 120% at 25% 20%,#ffd84a,#f5b301 45%,#9a6308)',cell:'linear-gradient(#ffcf33,#e0a000)',bd:'#d49a06',tint:'#fdf0c4',hub:'#f5b301'},
+ blue:{hex:'#2f6df0',dark:'#14297a',cn:'নীল',quad:'radial-gradient(120% 120% at 25% 20%,#5b95ff,#2f6df0 45%,#162f86)',cell:'linear-gradient(#4f86ff,#2158d6)',bd:'#2457d1',tint:'#dbe7ff',hub:'#2f6df0'}};
+/* Board seats are fixed by geometry; the *colour shown* on each seat is a palette:
+   2 players sit on the blue (bottom-left) and green (top-right) seats but are shown red and yellow;
+   the player may pick their own pawn colour in Settings and the colour it displaces moves to their seat. */
+function applyPalette(act){
+  const two=act.length===2;
+  const m=two?{blue:'red',green:'yellow',red:'blue',yellow:'green'}:{red:'red',green:'green',yellow:'yellow',blue:'blue'};
+  const pref=SET.myColor;
+  if(HUES[pref]){const p1=act[0],q=Object.keys(m).find(k=>m[k]===pref);if(q&&q!==p1){const t=m[p1];m[p1]=pref;m[q]=t}}
+  let css='';
+  for(const slot in m){const h=HUES[m[slot]];
+    HEX[slot]=h.hex;DARK[slot]=h.dark;CN[slot]=h.cn;
+    css+=`.quad.${slot}{background:${h.quad}}.cell.${slot}{background:${h.cell}}.${slot} .slot{border-color:${h.bd};--tint:${h.tint}}.${slot} .yard svg{color:${h.hex}}`;}
+  let st=document.getElementById('palCss');if(!st){st=document.createElement('style');st.id='palCss';document.body.appendChild(st)}
+  st.textContent=css;
+  document.querySelectorAll('.center polygon[data-s]').forEach(e=>e.setAttribute('fill',HUES[m[e.dataset.s]].hub));
+  return m;
+}
 const LEVEL_BN={easy:'সহজ',medium:'মাঝারি',hard:'কঠিন'};
 const ORD=['১ম','২য়','৩য়','৪র্থ'];
 const U=100/15;
@@ -588,10 +611,10 @@ function cleanRules(r){const o={};for(const k in DEF_RULES)o[k]=typeof(r&&r[k])=
 const THEMES=[{id:'classic',n:'ক্লাসিক',a:'#2f67dc',b:'#9a5518'},{id:'royal',n:'রাজকীয়',a:'#7a3fd0',b:'#f0c24a'},{id:'ocean',n:'সাগর',a:'#13a3b8',b:'#8ff0e0'},{id:'sunset',n:'গোধূলি',a:'#e5683c',b:'#ffc178'},{id:'emerald',n:'পান্না',a:'#2bb673',b:'#ffe08a'}];
 const isTheme=t=>THEMES.some(x=>x.id===t);
 function applyTheme(){document.documentElement.dataset.theme=isTheme(SET.theme)?SET.theme:'classic'}
-function defSettings(){return{theme:'classic',sound:true,vol:70,music:false,vib:true,count:2,types:['human','cpu','cpu','cpu'],names:['','','',''],level:'medium',rules:cleanRules()}}
+function defSettings(){return{myColor:'',theme:'classic',sound:true,vol:70,music:false,vib:true,count:2,types:['human','cpu','cpu','cpu'],names:['','','',''],level:'medium',rules:cleanRules()}}
 function loadSettings(){
   const d=defSettings(),r=readJSON('rla_settings');if(!r||typeof r!=='object')return d;
-  return{theme:isTheme(r.theme)?r.theme:'classic',sound:typeof r.sound==='boolean'?r.sound:d.sound,vol:isInt(r.vol,0,100)?r.vol:d.vol,music:typeof r.music==='boolean'?r.music:d.music,vib:typeof r.vib==='boolean'?r.vib:d.vib,
+  return{myColor:HUES[r.myColor]?r.myColor:'',theme:isTheme(r.theme)?r.theme:'classic',sound:typeof r.sound==='boolean'?r.sound:d.sound,vol:isInt(r.vol,0,100)?r.vol:d.vol,music:typeof r.music==='boolean'?r.music:d.music,vib:typeof r.vib==='boolean'?r.vib:d.vib,
     count:[2,3,4].includes(r.count)?r.count:2,
     types:Array.isArray(r.types)&&r.types.length===4?r.types.map((t,i)=>t==='cpu'||t==='human'?t:d.types[i]):d.types,
     names:Array.isArray(r.names)&&r.names.length===4?r.names.map(cleanName):d.names,
@@ -724,7 +747,7 @@ const board=$('board'),tokensEl=$('tokens'),fxEl=$('fx'),arena=$('arena');
     else if(starMap[k])d.innerHTML=STAR;
     frag.appendChild(d)}
   const ctr=document.createElement('div');ctr.className='center';
-  ctr.innerHTML=`<svg viewBox="0 0 100 100"><polygon points="0,0 100,0 50,50" fill="#1aa84f"/><polygon points="100,0 100,100 50,50" fill="#f5b301"/><polygon points="0,100 100,100 50,50" fill="#2f6df0"/><polygon points="0,0 0,100 50,50" fill="#e8244f"/><g stroke="rgba(0,0,0,.2)" stroke-width=".6"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g><circle cx="50" cy="50" r="17" fill="#0b1230" stroke="#f5b301" stroke-width="3.2"/><circle cx="50" cy="50" r="13" fill="none" stroke="#c98a07" stroke-width="1"/><g transform="translate(37 36.5) scale(1.08)" fill="#fbbf24"><path d="M3 18h18v2.4H3zM3 7.5l5 4 4-6.5 4 6.5 5-4-2 9.5H5z"/></g></svg>`;
+  ctr.innerHTML=`<svg viewBox="0 0 100 100"><polygon data-s="green" points="0,0 100,0 50,50" fill="#1aa84f"/><polygon data-s="yellow" points="100,0 100,100 50,50" fill="#f5b301"/><polygon data-s="blue" points="0,100 100,100 50,50" fill="#2f6df0"/><polygon data-s="red" points="0,0 0,100 50,50" fill="#e8244f"/><g stroke="rgba(0,0,0,.2)" stroke-width=".6"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g><circle cx="50" cy="50" r="17" fill="#0b1230" stroke="#f5b301" stroke-width="3.2"/><circle cx="50" cy="50" r="13" fill="none" stroke="#c98a07" stroke-width="1"/><g transform="translate(37 36.5) scale(1.08)" fill="#fbbf24"><path d="M3 18h18v2.4H3zM3 7.5l5 4 4-6.5 4 6.5 5-4-2 9.5H5z"/></g></svg>`;
   frag.appendChild(ctr);
   board.insertBefore(frag,tokensEl);
 })();
@@ -850,8 +873,9 @@ function startGame(cfg){
   beginMatch();
   startTurn();
 }
-const POS={2:{red:'bl',yellow:'br'},3:{red:'tl',green:'tr',yellow:'br'},4:{blue:'bl',red:'tl',green:'tr',yellow:'br'}};
+const POS={2:{blue:'bl',green:'tr'},3:{red:'tl',green:'tr',yellow:'br'},4:{blue:'bl',red:'tl',green:'tr',yellow:'br'}};
 function beginMatch(){
+  applyPalette(G.S.act);
   matchActive=true;moving=null;legal=[];dice=0;lastMsg='';
   hideHome();
   tokensEl.innerHTML='';fxEl.innerHTML='';tokEls={};
@@ -1158,7 +1182,7 @@ function slotName(i){
   return(SET.types[i]==='cpu'?'কম্পিউটার ':'খেলোয়াড় ')+bn(i+1);
 }
 function renderSetup(){
-  const act=actFor(SET.count);
+  const act=actFor(SET.count);applyPalette(act);
   document.querySelectorAll('#segCount button').forEach(b=>b.classList.toggle('on',+b.dataset.v===SET.count));
   document.querySelectorAll('#segLevel button').forEach(b=>b.classList.toggle('on',b.dataset.v===SET.level));
   $('prows').innerHTML=act.map((c,i)=>`<div class="prow"><span class="dot" style="background:${HEX[c]}" title="${CN[c]}"></span><input data-i="${i}" maxlength="14" value="${esc(SET.names[i])}" placeholder="${esc(slotName(i))}" aria-label="${CN[c]} খেলোয়াড়ের নাম"><button data-act="ptype" data-i="${i}" class="${SET.types[i]}">${SET.types[i]==='cpu'?'🤖 কম্পিউটার':'👤 মানুষ'}</button></div>`).join('');
@@ -1178,6 +1202,7 @@ async function startFromSettings(){
 function renderSettings(){
   document.querySelectorAll('#ovSettings [data-k]').forEach(b=>b.setAttribute('aria-checked',SET[b.dataset.k]));
   $('vol').value=SET.vol;$('volTxt').textContent=bn(SET.vol)+'%';
+  $('colGrid').innerHTML=[['','স্বয়ংক্রিয়','linear-gradient(135deg,#e8244f 25%,#16a34a 25% 50%,#f5b301 50% 75%,#2f6df0 75%)'],...Object.keys(HUES).map(k=>[k,HUES[k].cn,HUES[k].hex])].map(([k,n,bg])=>`<button data-act="mycolor" data-v="${k}" class="${k===SET.myColor?'on':''}" aria-label="${n}"><i style="background:${bg}"></i>${n}</button>`).join('');
   $('thGrid').innerHTML=THEMES.map(t=>`<button data-act="theme" data-v="${t.id}" class="${t.id===SET.theme?'on':''}" aria-label="${t.n}"><i style="background:linear-gradient(135deg,${t.a} 50%,${t.b} 50%)"></i>${t.n}</button>`).join('');
 }
 function renderProfile(){
@@ -1223,6 +1248,7 @@ const ACT={
     SET.types=SET.types.map((_,i)=>b.dataset.v==='friends'?'human':i===0?'human':'cpu');saveSettings();
     startFromSettings();
   },
+  mycolor(b){SET.myColor=HUES[b.dataset.v]?b.dataset.v:'';saveSettings();renderSettings();sfx('btn')},
   theme(b){if(isTheme(b.dataset.v)){SET.theme=b.dataset.v;saveSettings();applyTheme();renderSettings();sfx('btn')}},
   count(b){SET.count=+b.dataset.v;saveSettings();renderSetup();refreshHome()},
   ptype(b){const i=+b.dataset.i;SET.types[i]=SET.types[i]==='cpu'?'human':'cpu';saveSettings();renderSetup()},
