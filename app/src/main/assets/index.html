@@ -577,7 +577,14 @@ function applyPalette(act){
   const two=act.length===2;
   const m=two?{blue:'red',green:'yellow',red:'blue',yellow:'green'}:{red:'red',green:'green',yellow:'yellow',blue:'blue'};
   const pref=SET.myColor;
-  if(HUES[pref]){const p1=act[0],q=Object.keys(m).find(k=>m[k]===pref);if(q&&q!==p1){const t=m[p1];m[p1]=pref;m[q]=t}}
+  if(two){
+    // 2 players face each other with a fixed pairing: blue-green, red-yellow
+    const OPP={blue:'green',green:'blue',red:'yellow',yellow:'red'},mine=HUES[pref]?pref:'red',theirs=OPP[mine];
+    const rest=Object.keys(HUES).filter(h=>h!==mine&&h!==theirs);
+    m[act[0]]=mine;m[act[1]]=theirs;
+    const others=Object.keys(m).filter(k=>k!==act[0]&&k!==act[1]);
+    others.forEach((k,i)=>m[k]=rest[i]);
+  }else if(HUES[pref]){const p1=act[0],q=Object.keys(m).find(k=>m[k]===pref);if(q&&q!==p1){const t=m[p1];m[p1]=pref;m[q]=t}}
   let css='';
   for(const slot in m){const h=HUES[m[slot]];
     HEX[slot]=h.hex;DARK[slot]=h.dark;CN[slot]=h.cn;
